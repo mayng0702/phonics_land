@@ -190,5 +190,12 @@ function playDaily(){ openGame('daily'); }
 function wrong(){ document.getElementById('gameResult').innerText='唔緊要，再試一次，答錯唔扣分！💪'; }
 render();
 </script>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(e => console.log("SW fail", e));
+  });
+}
+  </script>
 </body>
 </html>
