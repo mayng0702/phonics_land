@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#E60012">
+<title>Phonics Land - 白絨絨樂園</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif}
+body{margin:0;background:#E60012;color:#fff;padding-bottom:90px}
+.top{padding:18px 16px 10px;text-align:center}
+.top h1{margin:0;color:#FFD700;font-size:38px;letter-spacing:1px;text-shadow:0 3px 0 #9A0000}
+.top p{margin:4px 0 0;color:#fff;opacity:.9}
+.bar{background:linear-gradient(#FFD700,#C9A227);border-radius:999px;margin:14px 16px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;color:#5A3E00;font-weight:900}
+.bar span:first-child{font-size:18px}
+.vip{background:#fff;color:#8A6400;padding:4px 10px;border-radius:999px;font-size:13px}
+.card{background:#FFFDF5;border-radius:20px;padding:12px;margin:0 16px 12px;color:#333}
+.card h3{margin:6px 0;color:#C9A227;font-size:20px}
+.card p{margin:0;color:#666;font-size:14px;line-height:1.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.game{background:#FFFDF5;border-radius:20px;padding:16px 10px;text-align:center;cursor:pointer;border:3px solid #FFE9A8}
+.game .emoji{font-size:38px}
+.game b{display:block;color:#C9A227;margin-top:8px;font-size:16px}
+.game small{color:#888}
+.game.locked{opacity:.6}
+.btn{background:#E60012;color:#FFD700;border:2px solid #FFD700;padding:14px;border-radius:16px;width:100%;font-weight:900;font-size:17px;cursor:pointer;margin-top:10px}
+.btn.gold{background:#FFD700;color:#7A0000;border-color:#FFD700}
+.btn.white{background:#fff;color:#E60012;border-color:#fff}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;margin:6px 0;font-size:16px}
+.nav{position:fixed;left:10px;right:10px;bottom:10px;background:#fff;border-radius:20px;display:flex;justify-content:space-around;padding:12px 0;color:#888;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:20}
+.nav b{color:#C9A227}
+.nav div{cursor:pointer;text-align:center;font-size:13px}
+.page{display:none}.page.active{display:block}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:99}
+.modal.open{display:flex}
+.sheet{background:#fff;color:#333;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:20px;max-height:85vh;overflow:auto}
+.price{display:flex;gap:10px;margin:12px 0}
+.price div{flex:1;border:2px solid #eee;border-radius:16px;padding:12px;text-align:center;cursor:pointer}
+.price div.sel{border-color:#E60012;background:#FFF0F0}
+.price b{font-size:22px;color:#E60012}
+.tag{background:#FFD700;color:#7A0000;font-size:12px;padding:2px 8px;border-radius:999px;font-weight:900}
+.reward{display:flex;justify-content:space-between;align-items:center;background:#FFF8D6;border-radius:14px;padding:12px;margin:8px 0}
+#gameArea{min-height:220px;text-align:center}
+.bigBtn{font-size:42px;padding:14px 20px;border-radius:16px;border:2px solid #E60012;background:#fff;cursor:pointer;margin:6px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>Phonics Land</h1>
+  <p>白絨絨樂園 · 好運連連 · 幸福生活</p>
+</div>
+
+<div class="bar"><span>⭐ <span id="pts">1250</span> 積分</span><span class="vip" id="vipLabel">VIP 會員</span></div>
+
+<!-- HOME -->
+<div id="p-home" class="page active">
+  <div class="card">
+    <h3>🎯 每日挑戰 Daily Challenge</h3>
+    <p>今日：聽到 /a/，㩒啱 A！完成 +50 分，連續 7 日 +100 分</p>
+    <button class="btn gold" onclick="playDaily()">即刻挑戰 ➜</button>
+  </div>
+  <div style="padding:0 16px"><h3 style="color:#FFD700;margin:8px 0">Games for You</h3></div>
+  <div class="grid" id="gameGrid"></div>
+  <div class="card">
+    <h3>💰 會員制 Membership</h3>
+    <p>月費 $38 / 年費 $200，解鎖全部 8 個遊戲 + 全部 Sticker</p>
+    <button class="btn" onclick="openPay()">升級做會員 · 7 日免費試用</button>
+  </div>
+</div>
+
+<!-- GAMES -->
+<div id="p-games" class="page">
+  <div class="card"><h3>🎮 全部遊戲 All Games</h3><p>㩒入去即刻玩，答啱就加分，答錯唔扣分。</p></div>
+  <div class="grid" id="gameGrid2"></div>
+</div>
+
+<!-- REWARDS -->
+<div id="p-rewards" class="page">
+  <div class="card"><h3>🎁 獎勵 Rewards</h3><p>你有 <b id="pts2">1250</b> 分，積分唔會過期，唔可以換錢。</p></div>
+  <div style="padding:0 16px">
+    <div class="reward"><div><b>好運連連 Sticker</b><br><small>WhatsApp Sticker</small></div><button class="btn" style="width:auto;padding:8px 14px" onclick="redeem(100,'好運連連 Sticker')">100 分換</button></div>
+    <div class="reward"><div><b>幸福生活 Sticker</b><br><small>WhatsApp Sticker</small></div><button class="btn" style="width:auto;padding:8px 14px" onclick="redeem(100,'幸福生活 Sticker')">100 分換</button></div>
+    <div class="reward"><div><b>金色頭像框</b><br><small>VIP 專屬</small></div><button class="btn" style="width:auto;padding:8px 14px" onclick="redeem(300,'金色頭像框')">300 分換</button></div>
+    <div class="reward"><div><b>隱藏遊戲：橫財就手</b><br><small>金元寶大作戰</small></div><button class="btn" style="width:auto;padding:8px 14px" onclick="redeem(500,'橫財就手遊戲')">500 分換</button></div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div id="p-profile" class="page">
+  <div class="card">
+    <h3>👤 會員資料 Profile</h3>
+    <p>小朋友名：<b id="kidName">樂樂</b><br>會員狀態：<b id="memberStatus">VIP 年費會員</b><br>到期日：2027-12-31 · 仲剩 363 日<br>今個星期：玩咗 35 分鐘 · 答啱率 86%</p>
+    <label>小朋友暱稱</label><input id="inName" placeholder="例如：樂樂">
+    <label>年齡</label><select id="inAge"><option>3-5 歲</option><option>6-8 歲</option><option>9 歲以上</option></select>
+    <label>每日限玩時間</label><select id="inLimit"><option>30 分鐘</option><option>15 分鐘</option><option>60 分鐘</option></select>
+    <button class="btn" onclick="saveProfile()">儲存資料</button>
+    <button class="btn white" onclick="openPay()">管理訂閱 · 取消訂閱</button>
+    <button class="btn white" onclick="alert('WhatsApp 客服：請直接 WhatsApp 我們，我們會 1 小時內回覆')">💬 WhatsApp 客服</button>
+  </div>
+  <div class="card"><h3>⚠️ 家長須知</h3><p style="font-size:13px">1. 唔會收集小朋友相片、學校、地址。<br>2. 錄音只喺電話入面播，唔會上傳。<br>3. 訂閱會自動續期，可喺設定隨時取消。<br>4. 積分只換禮物，唔可以換錢。</p></div>
+</div>
+
+<!-- GAME PLAY MODAL -->
+<div class="modal" id="gameModal"><div class="sheet">
+  <div style="display:flex;justify-content:space-between"><h3 id="gameTitle" style="color:#C9A227;margin:0">遊戲</h3><button onclick="closeModal('gameModal')">✕</button></div>
+  <p id="gameDesc" style="color:#666"></p>
+  <div id="gameArea"></div>
+  <p id="gameResult" style="font-weight:900;color:#E60012;text-align:center"></p>
+  <button class="btn" onclick="closeModal('gameModal')">完成 · 返去主頁</button>
+</div></div>
+
+<!-- PAY MODAL -->
+<div class="modal" id="payModal"><div class="sheet">
+  <div style="display:flex;justify-content:space-between"><h3 style="color:#C9A227;margin:0">升級做會員</h3><button onclick="closeModal('payModal')">✕</button></div>
+  <p>7 日免費試用 · 隨時取消 · 唔好要小朋友自己付款，要家長確認</p>
+  <div class="price">
+    <div id="planM" onclick="pick('M')"><div class="tag">最受歡迎</div><br><b>$38</b><br>/ 月<br><small>一日 $1.27</small></div>
+    <div id="planY" class="sel" onclick="pick('Y')"><div class="tag">慳 $256 · 56% OFF</div><br><b>$200</b><br>/ 年<br><small>一個月 $16.7<br>送 500 積分</small></div>
+  </div>
+  <p style="font-size:13px;color:#888">原價 $456 / 年，依家 $200 / 年。訂閱會自動續期，可喺 App 設定隨時取消。實際付款請用 Apple In-App Purchase / Google Play Billing，唔好用轉數去私人戶口。</p>
+  <button class="btn gold" onclick="buy()">開始 7 日免費試用</button>
+  <button class="btn white" onclick="closeModal('payModal')">遲啲先</button>
+</div></div>
+
+<div class="nav">
+  <div onclick="show('home')">🏠<br><b>Home</b></div>
+  <div onclick="show('games')">🎮<br>Games</div>
+  <div onclick="show('rewards')">🎁<br>Rewards</div>
+  <div onclick="show('profile')">👤<br>Profile</div>
+</div>
+
+<script>
+let pts = parseInt(localStorage.getItem('pts')||'1250');
+let plan='Y';
+const games=[
+ {id:'letter',name:'Letter Adventure',cn:'字母大冒險',emoji:'🔤',desc:'聽到 /a/ 就㩒 A',pts:'答啱 +10 分'},
+ {id:'bingo',name:'Sound Bingo',cn:'發音 Bingo',emoji:'🎤',desc:'聽音㩒啱字，連線 Bingo',pts:'Bingo +50 分'},
+ {id:'puzzle',name:'Word Puzzle',cn:'單字拼圖',emoji:'🧩',desc:'將 C-A-T 拖埋一齊',pts:'拼啱 +30 分'},
+ {id:'reading',name:'Reading Quest',cn:'閱讀任務',emoji:'📖',desc:'讀短故事答問題',pts:'答啱 +40 分'},
+ {id:'laisee',name:'Lai See Catch',cn:'接利是',emoji:'🧧',desc:'接住啱發音嘅利是',pts:'接啱 +10 分'},
+ {id:'memory',name:'Memory Match',cn:'記憶配對',emoji:'🃏',desc:'搵一對相同發音',pts:'配啱 +20 分'},
+ {id:'sing',name:'Sing & Say',cn:'唱唱跳跳',emoji:'🎵',desc:'跟住唱 Phonics 歌',pts:'錄完 +20 分'},
+ {id:'daily',name:'Daily Challenge',cn:'每日挑戰',emoji:'🎯',desc:'每日 1 題',pts:'連續 7 日 +100 分'},
+];
+function render(){
+ document.getElementById('pts').innerText=pts;
+ document.getElementById('pts2').innerText=pts;
+ localStorage.setItem('pts',pts);
+ let h='';
+ games.forEach(g=>{ h+=`<div class="game" onclick="openGame('${g.id}')"><div class="emoji">${g.emoji}</div><b>${g.name}</b><div style="color:#C9A227">${g.cn}</div><small>${g.pts}</small></div>` });
+ document.getElementById('gameGrid').innerHTML=h;
+ document.getElementById('gameGrid2').innerHTML=h;
+}
+function show(p){ document.querySelectorAll('.page').forEach(e=>e.classList.remove('active')); document.getElementById('p-'+p).classList.add('active'); window.scrollTo(0,0); }
+function addPts(n){ pts+=n; render(); document.getElementById('gameResult').innerText='🎉 +'+n+' 分！你宜家有 '+pts+' 分'; }
+function openPay(){ document.getElementById('payModal').classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function pick(p){ plan=p; document.getElementById('planM').classList.toggle('sel',p==='M'); document.getElementById('planY').classList.toggle('sel',p==='Y'); }
+function buy(){ if(plan==='Y'){ addPts(500); } document.getElementById('vipLabel').innerText='VIP '+(plan==='Y'?'年費':'月費')+'會員'; document.getElementById('memberStatus').innerText='VIP '+(plan==='Y'?'年費':'月費')+'會員'; closeModal('payModal'); alert('試用已開始！'+(plan==='Y'?'已送你 500 積分':'')+' 記得喺真 App 入面用 Apple / Google 付款。'); }
+function redeem(cost,name){ if(pts<cost){ alert('唔夠分，仲差 '+(cost-pts)+' 分，去玩多啲遊戲啦！'); return; } pts-=cost; render(); alert('已換到：'+name+'！去 WhatsApp 用你嗰套 Sticker 啦！'); }
+function saveProfile(){ let n=document.getElementById('inName').value; if(n) document.getElementById('kidName').innerText=n; alert('已儲存！每日限玩：'+document.getElementById('inLimit').value); }
+function openGame(id){
+ let g=games.find(x=>x.id===id);
+ document.getElementById('gameTitle').innerText=g.name+' · '+g.cn;
+ document.getElementById('gameDesc').innerText=g.desc;
+ document.getElementById('gameResult').innerText='';
+ let area=document.getElementById('gameArea');
+ if(id==='letter'||id==='daily'){
+   area.innerHTML=`<p style="font-size:28px">聽到 /a/，邊個係 A？</p><button class="bigBtn" onclick="addPts(10)">A</button><button class="bigBtn" onclick="wrong()">B</button><button class="bigBtn" onclick="wrong()">C</button>`;
+ } else if(id==='laisee'){
+   area.innerHTML=`<p>利是跌緊落嚟！㩒啱 /a/ 嗰個利是</p><button class="bigBtn" onclick="addPts(10)">🧧 A</button><button class="bigBtn" onclick="wrong()">🧧 B</button>`;
+ } else if(id==='memory'){
+   area.innerHTML=`<p>㩒下面兩張牌，配啱一對！</p><button class="bigBtn" onclick="addPts(20)">🐱 CAT</button><button class="bigBtn" onclick="addPts(20)">🐱 CAT</button>`;
+ } else {
+   area.innerHTML=`<p style="font-size:40px">${g.emoji}</p><p>${g.desc}</p><button class="btn gold" onclick="addPts(30)">我完成咗遊戲 +30 分</button>`;
+ }
+ document.getElementById('gameModal').classList.add('open');
+}
+function playDaily(){ openGame('daily'); }
+function wrong(){ document.getElementById('gameResult').innerText='唔緊要，再試一次，答錯唔扣分！💪'; }
+render();
+</script>
+</body>
+</html>
