@@ -1,0 +1,33 @@
+{
+  "name": "Phonics Land - 白絨絨樂園",
+  "short_name": "Phonics樂園",
+  "description": "白絨絨 Phonics 遊戲，會員制 $38/月，$200/年，玩遊戲儲積分換 Sticker",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#E60012",
+  "theme_color": "#E60012",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
